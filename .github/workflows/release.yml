@@ -31,7 +31,7 @@ on:
         default: ''
 
 permissions:
-  contents: write # commit VERSION bump, push tag, create release
+  contents: read
 
 concurrency:
   group: release-${{ github.ref }}
@@ -42,6 +42,8 @@ jobs:
     # Skip the workflow's own VERSION-bump commit to avoid a loop.
     if: ${{ !contains(github.event.head_commit.message, '[skip ci]') }}
     runs-on: ubuntu-24.04
+    permissions:
+      contents: write
     outputs:
       version: ${{ steps.bump.outputs.version }}
       tag: ${{ steps.bump.outputs.tag }}
@@ -229,6 +231,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           ref: ${{ needs.prepare.outputs.tag }}
+          persist-credentials: false
           # Full history is required for git-cliff to find the previous tag
           # and enumerate commits between tags. The default (fetch-depth: 1)
           # produces a shallow clone that yields empty release notes.
